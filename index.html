@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profissões do Futuro</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      padding: 20px;
+      color: #1e293b;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #64748b;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .required {
+      color: #dc2626;
+    }
+
+    .optional {
+      font-weight: 400;
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .feedback.success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .feedback.error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Profissões do Futuro</h1>
+    <p class="subtitle">
+      Informe seu nome completo e até 3 opções de profissão que você gostaria de seguir.
+    </p>
+
+    <form id="formProfissoes" novalidate>
+      <div class="field">
+        <label for="nome">Nome completo <span class="required">*</span></label>
+        <input type="text" id="nome" name="nome" placeholder="Ex: Maria Clara Souza" required autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label for="profissao1">1ª Opção de profissão <span class="required">*</span></label>
+        <input type="text" id="profissao1" name="profissao1" placeholder="Ex: Engenharia de Software" required>
+      </div>
+
+      <div class="field">
+        <label for="profissao2">2ª Opção de profissão <span class="optional">(opcional)</span></label>
+        <input type="text" id="profissao2" name="profissao2" placeholder="Ex: Medicina Veterinária">
+      </div>
+
+      <div class="field">
+        <label for="profissao3">3ª Opção de profissão <span class="optional">(opcional)</span></label>
+        <input type="text" id="profissao3" name="profissao3" placeholder="Ex: Design Gráfico">
+      </div>
+
+      <button type="submit" id="btnEnviar">Enviar respostas</button>
+      <div id="feedback" class="feedback" role="status"></div>
+    </form>
+  </main>
+
+  <script>
+    // Cole aqui a URL gerada na implantação do Google Apps Script
+    const SCRIPT_URL = "COLE_SUA_URL_DO_APPS_SCRIPT_AQUI";
+
+    const form = document.getElementById("formProfissoes");
+    const btnEnviar = document.getElementById("btnEnviar");
+    const feedback = document.getElementById("feedback");
+
+    function mostrarFeedback(mensagem, tipo) {
+      feedback.textContent = mensagem;
+      feedback.className = `feedback ${tipo}`;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      feedback.className = "feedback";
+
+      const nome = document.getElementById("nome").value.trim().replace(/\s+/g, " ");
+      const profissao1 = document.getElementById("profissao1").value.trim();
+      const profissao2 = document.getElementById("profissao2").value.trim();
+      const profissao3 = document.getElementById("profissao3").value.trim();
+
+      // Valida se o aluno digitou pelo menos nome e sobrenome
+      if (nome.split(" ").length < 2 || nome.length < 5) {
+        mostrarFeedback("Por favor, digite seu nome completo (nome e sobrenome).", "error");
+        document.getElementById("nome").focus();
+        return;
+      }
+
+      if (!profissao1) {
+        mostrarFeedback("Por favor, preencha pelo menos a 1ª opção de profissão.", "error");
+        document.getElementById("profissao1").focus();
+        return;
+      }
+
+      if (SCRIPT_URL === "COLE_SUA_URL_DO_APPS_SCRIPT_AQUI") {
+        mostrarFeedback("Erro de configuração: a URL da planilha ainda não foi inserida no código.", "error");
+        return;
+      }
+
+      btnEnviar.disabled = true;
+      btnEnviar.textContent = "Enviando...";
+
+      try {
+        // Content-Type text/plain evita bloqueio de CORS (preflight) no Apps Script
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ nome, profissao1, profissao2, profissao3 })
+        });
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          mostrarFeedback("Respostas enviadas com sucesso! Obrigado por participar.", "success");
+          form.reset();
+        } else {
+          mostrarFeedback("Não foi possível salvar: " + (result.message || "tente novamente."), "error");
+        }
+      } catch (error) {
+        mostrarFeedback("Erro de conexão ao enviar. Verifique a internet e tente novamente.", "error");
+      } finally {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = "Enviar respostas";
+      }
+    });
+  </script>
+</body>
+</html>
